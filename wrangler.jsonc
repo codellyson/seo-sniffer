@@ -1,0 +1,12 @@
+{
+  "name": "seo-sniffer",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-10-30",
+  "routes": [{ "pattern": "seosniffer.kreativekorna.com", "custom_domain": true }],
+  "vars": { "CANONICAL_HOST": "seosniffer.kreativekorna.com" },
+  "workers_dev": false,
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "durable_objects": { "bindings": [{ "name": "LIMITER", "class_name": "AuditLimiter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AuditLimiter"] }],
+  "observability": { "enabled": true }
+}

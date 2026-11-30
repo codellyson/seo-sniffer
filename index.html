@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEO Sniffer: free SEO and AEO checker with AI fix prompts</title>
+<meta name="description" content="Free SEO and AEO checker. Audit a page or a whole site, compare with a competitor, check Core Web Vitals and copy an AI prompt that fixes every issue.">
+<link rel="canonical" href="{{ORIGIN}}/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0c0c0c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SEO Sniffer">
+<meta property="og:title" content="SEO Sniffer: free SEO and AEO checker with AI fix prompts">
+<meta property="og:description" content="Free SEO and AEO checker. Audit a page or a whole site, compare with a competitor, check Core Web Vitals and copy an AI prompt that fixes every issue.">
+<meta property="og:url" content="{{ORIGIN}}/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebSite", "name": "SEO Sniffer", "url": "{{ORIGIN}}/"}, {"@context": "https://schema.org", "@type": "WebApplication", "name": "SEO Sniffer", "url": "{{ORIGIN}}/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free SEO and AEO checker. Audit a page or a whole site, compare with a competitor, check Core Web Vitals and copy an AI prompt that fixes every issue."}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does SEO Sniffer check?", "acceptedAnswer": {"@type": "Answer", "text": "Over 40 checks in three groups. Technical: HTTPS, redirects, www and non-www, indexability, robots.txt, sitemap, canonical URL, hreflang, mixed content, compression, caching and HSTS. On-page SEO: title, meta description, headings, Open Graph and Twitter tags, images and links. AEO: structured data and its required fields, FAQ content, AI crawler access, llms.txt, content depth and dates. It also runs Core Web Vitals through Google PageSpeed Insights."}}, {"@type": "Question", "name": "What is AEO?", "acceptedAnswer": {"@type": "Answer", "text": "AEO, answer engine optimisation, is making a page easy for AI answer engines such as ChatGPT, Perplexity, Gemini and Claude to read, trust and quote. Structured data, direct answers under question headings and letting their crawlers in all help."}}, {"@type": "Question", "name": "Does blocking GPTBot hide my site from ChatGPT answers?", "acceptedAnswer": {"@type": "Answer", "text": "No. GPTBot, ClaudeBot and Google-Extended collect training data. Live answers come from OAI-SearchBot, ChatGPT-User, Claude-SearchBot, PerplexityBot and similar bots. SEO Sniffer scores only the answer bots and shows the training bots separately."}}, {"@type": "Question", "name": "Can it check a whole website?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Site mode reads the sitemap, checks up to 25 pages, ranks them worst first and finds duplicate titles, duplicate descriptions and broken internal links."}}, {"@type": "Question", "name": "What is the AI fix prompt?", "acceptedAnswer": {"@type": "Answer", "text": "One click copies a prompt with the page's current title, description, scores and every failed check with its fix. Paste it into ChatGPT, Claude or your coding assistant to get the exact changes for your site."}}, {"@type": "Question", "name": "Why does my page score low on content when it looks full?", "acceptedAnswer": {"@type": "Answer", "text": "SEO Sniffer reads the HTML the server sends, before any JavaScript runs. If your site builds its content in the browser, crawlers that do not run JavaScript see an almost empty page too. Server-side rendering or prerendering fixes it."}}]}]</script>
+<style>
+  :root { color-scheme: light dark; --bg: #fff; --ink: #111; --mute: #737373; --line: #ececec; --ok: #15803d; --no: #b91c1c; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0c0c0c; --ink: #ededed; --mute: #8f8f8f; --line: #222; --ok: #4ade80; --no: #f87171; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.6 ui-sans-serif, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
+  main { max-width: 820px; margin: 0 auto; padding: 72px 24px 96px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 32px; }
+  h1 { font-size: 15px; font-weight: 500; margin: 0; }
+  #modes { display: flex; gap: 14px; }
+  #modes button { color: var(--mute); }
+  #modes button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  form { display: flex; align-items: flex-end; gap: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--mute); }
+  form:focus-within { border-bottom-color: var(--ink); box-shadow: 0 1px 0 var(--ink); }
+  form input { flex: 1; min-width: 0; font: inherit; font-size: 20px; line-height: 1.4; padding: 8px 0; border: 0; background: none; color: inherit; outline: none; }
+  form input[hidden] { display: none; }
+  form.compare { flex-wrap: wrap; column-gap: 16px; row-gap: 0; }
+  form.compare #u { flex-basis: 100%; border-bottom: 1px solid var(--line); }
+  form input::placeholder { color: var(--mute); }
+  button { font: inherit; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+  button:hover { text-decoration: underline; text-underline-offset: 3px; }
+  button:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+  button:disabled { color: var(--mute); cursor: wait; text-decoration: none; }
+  #status { margin: 16px 0 0; color: var(--mute); min-height: 1.6em; overflow-wrap: anywhere; }
+  #status.err { color: var(--no); }
+  section { padding: 28px 0; border-bottom: 1px solid var(--line); }
+  #out > div:last-child section, #out > section:last-child { border-bottom: 0; }
+  h2 { font-size: 12px; font-weight: 500; color: var(--mute); margin: 0 0 14px; }
+  h3 { font-size: 13px; font-weight: 500; margin: 18px 0 6px; }
+  .muted { color: var(--mute); margin: 0; }
+  .score { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .score b { font-size: 40px; font-weight: 500; line-height: 1; }
+  .score span { color: var(--mute); }
+  .page { margin-top: 10px; color: var(--mute); overflow-wrap: anywhere; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .action { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); }
+  .action:hover { text-decoration: none; border-color: var(--mute); }
+  .action.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 500; }
+  .action.primary:hover { opacity: .88; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: grid; grid-template-columns: 18px 1fr auto; gap: 12px; padding: 3px 0; }
+  li.cmp { grid-template-columns: 1fr 140px 140px; }
+  .mark.ok { color: var(--ok); } .mark.no { color: var(--no); }
+  .fix { display: block; color: var(--mute); font-size: 12.5px; }
+  .detail { color: var(--mute); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; text-align: right; overflow-wrap: anywhere; max-width: 340px; }
+  .pass { color: var(--mute); }
+  .verdict { margin-bottom: 12px; }
+  .verdict.ok { color: var(--ok); } .verdict.no { color: var(--no); }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-weight: 500; font-size: 12px; color: var(--mute); padding: 0 12px 8px 0; border-bottom: 1px solid var(--line); }
+  td { padding: 6px 12px 6px 0; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, td.big { font-variant-numeric: tabular-nums; }
+  td.big { font-size: 22px; }
+  table.vs td:not(:first-child), table.vs th:not(:first-child) { width: 200px; }
+  td a { color: inherit; text-underline-offset: 3px; }
+  body.has-results #about { display: none; }
+  #about { margin-top: 96px; padding-top: 28px; border-top: 1px solid var(--line); color: var(--mute); max-width: 620px; }
+  #about h2 { font-size: 14px; color: var(--ink); margin: 0 0 8px; }
+  #about p + h2 { margin-top: 40px; }
+  #about h3 { font-size: 13px; color: var(--ink); margin: 24px 0 4px; }
+  #about h2 + h3 { margin-top: 8px; }
+  #about p { margin: 0; }
+  @media (max-width: 560px) { main { padding-top: 40px; } li { grid-template-columns: 18px 1fr; } .detail { grid-column: 2; text-align: left; max-width: none; } li.cmp { grid-template-columns: 1fr 1fr 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>SEO Sniffer</h1>
+    <nav id="modes" aria-label="Mode"><button type="button" data-mode="page">Page</button><button type="button" data-mode="site">Site</button><button type="button" data-mode="compare">Compare</button></nav>
+  </header>
+  <form id="f">
+    <label for="u" style="position:absolute;left:-9999px">Page or site URL</label>
+    <input id="u" name="url" placeholder="example.com/page" autocomplete="off" spellcheck="false" autofocus required>
+    <label for="u2" style="position:absolute;left:-9999px">Competitor page URL</label>
+    <input id="u2" name="url2" placeholder="competitor page, e.g. competitor.com" autocomplete="off" spellcheck="false" hidden>
+    <button id="go">Check</button>
+  </form>
+  <div id="status" role="status"></div>
+  <div id="out"></div>
+  <article id="about">
+    <h2>SEO and AEO checker: see your site the way crawlers do</h2>
+    <p>SEO Sniffer checks what search engines need to rank a page and what AI answer engines need to quote it. Check one page, scan a whole site from its sitemap, or compare a page with a competitor. Every result lists failed checks first with the fix, and one click copies an AI prompt that turns the report into exact changes.</p>
+    <h2>Questions</h2>
+    <h3>What does SEO Sniffer check?</h3>
+    <p>Over 40 checks in three groups. Technical: HTTPS, redirects, www and non-www, indexability, robots.txt, sitemap, canonical URL, hreflang, mixed content, compression, caching and HSTS. On-page SEO: title, meta description, headings, Open Graph and Twitter tags, images and links. AEO: structured data and its required fields, FAQ content, AI crawler access, llms.txt, content depth and dates. It also runs Core Web Vitals through Google PageSpeed Insights.</p>
+    <h3>What is AEO?</h3>
+    <p>AEO, answer engine optimisation, is making a page easy for AI answer engines such as ChatGPT, Perplexity, Gemini and Claude to read, trust and quote. Structured data, direct answers under question headings and letting their crawlers in all help.</p>
+    <h3>Does blocking GPTBot hide my site from ChatGPT answers?</h3>
+    <p>No. GPTBot, ClaudeBot and Google-Extended collect training data. Live answers come from OAI-SearchBot, ChatGPT-User, Claude-SearchBot, PerplexityBot and similar bots. SEO Sniffer scores only the answer bots and shows the training bots separately.</p>
+    <h3>Can it check a whole website?</h3>
+    <p>Yes. Site mode reads the sitemap, checks up to 25 pages, ranks them worst first and finds duplicate titles, duplicate descriptions and broken internal links.</p>
+    <h3>What is the AI fix prompt?</h3>
+    <p>One click copies a prompt with the page's current title, description, scores and every failed check with its fix. Paste it into ChatGPT, Claude or your coding assistant to get the exact changes for your site.</p>
+    <h3>Why does my page score low on content when it looks full?</h3>
+    <p>SEO Sniffer reads the HTML the server sends, before any JavaScript runs. If your site builds its content in the browser, crawlers that do not run JavaScript see an almost empty page too. Server-side rendering or prerendering fixes it.</p>
+  </article>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter((k) => k != null && k !== false)); return n; };
+const GROUPS = [['tech', 'Technical'], ['seo', 'On-page SEO'], ['aeo', 'AEO']];
+const failsOf = (r) => GROUPS.flatMap(([g]) => r.groups[g].checks.filter((c) => !c.pass && !c.na && c.weight > 0)).sort((a, b) => b.weight - a.weight);
+const show = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const pathOf = (u) => { try { const x = new URL(u); return x.pathname + x.search; } catch { return u; } };
+
+let mode = 'page', seq = 0, current = {};
+
+async function api(name, params) {
+  const res = await fetch(`/api/${name}?${new URLSearchParams(params)}`);
+  const r = await res.json();
+  if (!res.ok) throw new Error(r.error || `HTTP ${res.status}`);
+  return r;
+}
+
+function status(text, err = false) { $('#status').className = err ? 'err' : ''; $('#status').textContent = text; }
+
+const ICONS = {
+  sparkle: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  code: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+};
+const icon = (name) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+
+function copyButton(label, getText, { primary = false, iconName = 'sparkle' } = {}) {
+  const b = el('button', { type: 'button', className: `action${primary ? ' primary' : ''}` });
+  const set = (name, text) => { b.innerHTML = icon(name); b.append(el('span', { textContent: text })); };
+  set(iconName, label);
+  b.addEventListener('click', async () => {
+    const t = getText();
+    try { await navigator.clipboard.writeText(t); } catch {
+      const ta = el('textarea', { value: t }); document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    }
+    set('check', 'Copied, paste it into ChatGPT, Claude or your code assistant');
+    setTimeout(() => set(iconName, label), 2500);
+  });
+  return b;
+}
+
+// ---------- AI prompts ----------
+
+function pagePrompt(r, { vitals, render, rival } = {}) {
+  const p = r.page;
+  const lines = [
+    `Fix the SEO and AEO (answer engine optimisation) problems on this page: ${r.finalUrl || r.url}`,
+    '',
+    'Current state:',
+    `- Title (${p.title.length} characters): ${p.title || 'missing'}`,
+    `- Meta description (${p.description.length} characters): ${p.description || 'missing'}`,
+    `- H1: ${p.h1 || 'missing'}`,
+    `- Canonical URL: ${p.canonical || 'missing'}`,
+    `- Words in the server-rendered HTML: ${p.words}`,
+    `- Structured data types: ${p.types.join(', ') || 'none'}`,
+    `- Scores out of 100: overall ${r.score}, technical ${r.groups.tech.score}, on-page SEO ${r.groups.seo.score}, AEO ${r.groups.aeo.score}`,
+  ];
+  if (vitals && !vitals.error) {
+    const f = vitals.page || vitals.origin;
+    lines.push(`- Mobile performance score: ${vitals.performance ?? 'n/a'}. Lab LCP ${vitals.lab.lcp || 'n/a'}, TBT ${vitals.lab.tbt || 'n/a'}, CLS ${vitals.lab.cls || 'n/a'}.`);
+    if (f) lines.push(`- Real-user Core Web Vitals: LCP ${f.lcp ? `${f.lcp.value} ms (${f.lcp.category})` : 'n/a'}, INP ${f.inp ? `${f.inp.value} ms (${f.inp.category})` : 'n/a'}, CLS ${f.cls ? `${f.cls.value} (${f.cls.category})` : 'n/a'}.`);
+    if (vitals.opportunities.length) lines.push(`- Biggest speed savings: ${vitals.opportunities.map((o) => `${o.title} (${o.savingsMs} ms)`).join('; ')}.`);
+  }
+  if (render && !render.error && render.needsJs) lines.push(`- The page needs JavaScript to show its content: ${render.raw.words} words in the server HTML, ${render.rendered.words} after rendering. Crawlers that do not run JavaScript, including most AI crawlers, miss it.`);
+  lines.push('', 'Problems to fix, most important first:');
+  failsOf(r).forEach((c, i) => lines.push(`${i + 1}. ${c.label}${c.detail ? ` (now: ${c.detail})` : ''}. Fix: ${c.fix}`));
+  if (render?.needsJs) lines.push(`${failsOf(r).length + 1}. Content depends on JavaScript. Fix: render the main content on the server (SSR, SSG or prerendering) so it is in the HTML response.`);
+  if (rival) {
+    const better = failsOf(r).filter((c) => rival.groups[GROUPS.find(([g]) => r.groups[g].checks.includes(c))[0]].checks.find((x) => x.id === c.id)?.pass);
+    lines.push('', `For comparison, ${rival.finalUrl || rival.url} scores ${rival.score}${better.length ? ` and already passes: ${better.map((c) => c.label).join('; ')}` : ''}.`);
+  }
+  if (r.jsonld) lines.push('', 'Suggested JSON-LD to start from (built from what is already on the page):', r.jsonld);
+  lines.push('', 'Instructions:',
+    '- Give the exact change for each problem: HTML for the <head>, JSON-LD blocks, robots.txt lines, server or CDN settings.',
+    '- If you can tell the stack (for example Next.js, WordPress, Shopify, Webflow), say which file or setting each change goes in. If you cannot, ask me which stack the site uses before writing code.',
+    '- Write new title and meta description text that fits the limits and matches what the page is about.',
+    '- Do not invent facts such as prices, addresses, reviews or social profiles. Ask me for anything you need.',
+    '- Keep the page\'s meaning and brand voice.');
+  return lines.join('\n');
+}
+
+function sitePrompt(site, rows, findings) {
+  const done = rows.filter((x) => x.r && !x.r.error);
+  const counts = new Map();
+  for (const { r } of done) for (const c of failsOf(r)) {
+    const e = counts.get(c.id) || { c, pages: [] };
+    e.pages.push(r.finalUrl || r.url);
+    counts.set(c.id, e);
+  }
+  const lines = [`Fix the SEO and AEO (answer engine optimisation) problems across this website: ${site}`, '',
+    `I checked ${done.length} pages. Average score ${Math.round(done.reduce((n, x) => n + x.r.score, 0) / (done.length || 1))} out of 100.`, '',
+    'Problems by how many pages they affect:'];
+  [...counts.values()].sort((a, b) => b.pages.length * b.c.weight - a.pages.length * a.c.weight).forEach(({ c, pages }, i) => {
+    lines.push(`${i + 1}. ${c.label}: ${pages.length} of ${done.length} pages (for example ${pages.slice(0, 3).map(pathOf).join(', ')}). Fix: ${c.fix}`);
+  });
+  if (findings.dupTitles.length) lines.push('', 'Duplicate titles:', ...findings.dupTitles.map(([t, u]) => `- "${t}" on ${u.map(pathOf).join(', ')}`));
+  if (findings.dupDesc.length) lines.push('', 'Duplicate meta descriptions:', ...findings.dupDesc.map(([t, u]) => `- "${t.slice(0, 80)}..." on ${u.map(pathOf).join(', ')}`));
+  if (findings.broken.length) lines.push('', 'Broken internal links:', ...findings.broken.map((b) => `- ${b.url} (${b.status ?? b.error})`));
+  lines.push('', 'Weakest pages:', ...[...done].sort((a, b) => a.r.score - b.r.score).slice(0, 5).map(({ r }) => `- ${r.finalUrl || r.url}: ${r.score}`));
+  lines.push('', 'Instructions:',
+    '- Fix site-wide problems once, in the shared template, layout or server and CDN settings, and say where.',
+    '- For page-specific problems, give the change per page.',
+    '- Write unique titles and meta descriptions where they are duplicated.',
+    '- If you cannot tell the stack, ask me which one the site uses before writing code.',
+    '- Do not invent facts such as prices, addresses, reviews or social profiles. Ask me for anything you need.');
+  return lines.join('\n');
+}
+
+// ---------- page view ----------
+
+function checkList(g) {
+  const shown = g.checks.filter((c) => !c.na).sort((a, b) => a.pass - b.pass || b.weight - a.weight);
+  return el('ul', {}, ...shown.map((c) => el('li', {},
+    el('span', { className: `mark ${c.pass ? 'ok' : 'no'}`, textContent: c.pass ? '✓' : '✗', ariaLabel: c.pass ? 'pass' : 'fail' }),
+    el('span', { className: c.pass ? 'pass' : '' }, c.label, !c.pass && el('small', { className: 'fix', textContent: c.fix })),
+    el('span', { className: 'detail', textContent: c.detail || '' }),
+  )));
+}
+
+const scoreLine = (r) => el('div', { className: 'score' }, el('b', { textContent: r.score }),
+  ...GROUPS.map(([g, label]) => el('span', { textContent: `${label} ${r.groups[g].score}` })));
+
+const fmtField = (m, unit) => (m ? `${unit === 'ms' && m.value >= 1000 ? `${(m.value / 1000).toFixed(1)} s` : `${m.value}${unit === 'ms' ? ' ms' : ''}`} · ${m.category.toLowerCase().replace('_', ' ')}` : 'n/a');
+
+function vitalsSection(v) {
+  if (!v) return el('section', {}, el('h2', { textContent: 'Core Web Vitals' }), el('p', { className: 'muted', textContent: 'Measuring with PageSpeed Insights, this takes 15 to 40 seconds…' }));
+  if (v.error) return el('section', {}, el('h2', { textContent: 'Core Web Vitals' }), el('p', { className: 'muted', textContent: `Not available: ${v.error}` }));
+  const f = v.page || v.origin;
+  const row = (k, val) => el('li', {}, el('span'), el('span', { textContent: k }), el('span', { className: 'detail', textContent: val }));
+  return el('section', {}, el('h2', { textContent: `Core Web Vitals · mobile performance ${v.performance ?? 'n/a'}` }),
+    el('h3', { textContent: f ? `Real users (${v.page ? 'this page' : 'whole site'})` : 'Real users: not enough Chrome data for this site' }),
+    f && el('ul', {}, row('Largest Contentful Paint', fmtField(f.lcp, 'ms')), row('Interaction to Next Paint', fmtField(f.inp, 'ms')), row('Cumulative Layout Shift', fmtField(f.cls))),
+    el('h3', { textContent: 'Lab test' }),
+    el('ul', {}, row('First Contentful Paint', v.lab.fcp || 'n/a'), row('Largest Contentful Paint', v.lab.lcp || 'n/a'), row('Total Blocking Time', v.lab.tbt || 'n/a'), row('Cumulative Layout Shift', v.lab.cls || 'n/a')),
+    v.opportunities.length ? el('h3', { textContent: 'Biggest savings' }) : null,
+    v.opportunities.length ? el('ul', {}, ...v.opportunities.map((o) => row(o.title, `${o.savingsMs} ms`))) : null);
+}
+
+function renderSection(x) {
+  if (!x || x.error === 'not configured') return null;
+  if (x.error) return el('section', {}, el('h2', { textContent: 'JavaScript rendering' }), el('p', { className: 'muted', textContent: `Not available: ${x.error}` }));
+  const row = (k, a, b) => el('li', { className: 'cmp' }, el('span', { textContent: k }), el('span', { className: 'detail', textContent: a ?? '–' }), el('span', { className: 'detail', textContent: b ?? '–' }));
+  return el('section', {}, el('h2', { textContent: 'JavaScript rendering' }),
+    el('div', { className: `verdict ${x.needsJs ? 'no' : 'ok'}`, textContent: x.needsJs ? 'Content needs JavaScript: crawlers that do not run it see much less' : 'Server HTML already has the content' }),
+    el('ul', {}, row('', 'Server HTML', 'After JavaScript'), row('Words', x.raw.words, x.rendered.words), row('H1', x.raw.h1, x.rendered.h1), row('Links', x.raw.links, x.rendered.links), row('H2 sections', x.raw.h2, x.rendered.h2)));
+}
+
+async function runPage(input, fresh) {
+  const id = ++seq;
+  status(`Checking ${input}…`); $('#out').replaceChildren(); $('#go').disabled = true;
+  try {
+    const r = await api('audit', { url: input, ...(fresh && { fresh: 1 }) });
+    if (id !== seq) return;
+    if (r.error) throw new Error(r.error);
+    status(r.cached ? `Cached result from ${new Date(r.checkedAt).toLocaleTimeString()}. Press Check to refresh.` : '');
+    history.replaceState(null, '', `?u=${encodeURIComponent(r.url)}`);
+    const extra = { vitals: null, render: null };
+    const vitalsBox = el('div', {}, vitalsSection(null));
+    const renderBox = el('div');
+    $('#out').replaceChildren(
+      el('section', {}, scoreLine(r), el('div', { className: 'page', textContent: r.finalUrl && r.finalUrl !== r.url ? `${r.url} → ${r.finalUrl}` : r.url }),
+        el('div', { className: 'actions' }, copyButton('Copy AI fix prompt', () => pagePrompt(r, extra), { primary: true }), r.jsonld && copyButton('Copy suggested JSON-LD', () => r.jsonld, { iconName: 'code' }))),
+      ...GROUPS.map(([g, label]) => el('section', {}, el('h2', { textContent: `${label} ${r.groups[g].score}` }), checkList(r.groups[g]))),
+      renderBox, vitalsBox);
+    const params = { url: r.url, ...(fresh && { fresh: 1 }) };
+    api('render', params).catch((e) => ({ error: e.message })).then((x) => { if (id !== seq) return; extra.render = x; renderBox.replaceChildren(...[renderSection(x)].filter(Boolean)); });
+    api('vitals', params).catch((e) => ({ error: e.message })).then((v) => { if (id !== seq) return; extra.vitals = v; vitalsBox.replaceChildren(vitalsSection(v)); });
+  } catch (e) {
+    if (id === seq) status(e.message, true);
+  } finally { if (id === seq) $('#go').disabled = false; }
+}
+
+// ---------- site view ----------
+
+const SCAN_MAX = 25;
+
+function dupes(rows, key) {
+  const m = new Map();
+  for (const { r } of rows) if (r && !r.error && r.page[key]) m.set(r.page[key], [...(m.get(r.page[key]) || []), r.finalUrl || r.url]);
+  return [...m].filter(([, u]) => u.length > 1);
+}
+
+async function runSite(input, fresh) {
+  const id = ++seq;
+  $('#go').disabled = true; $('#out').replaceChildren();
+  try {
+    status(`Reading the sitemap for ${input}…`);
+    const sm = await api('sitemap', { url: input });
+    let urls = sm.urls;
+    let source = `${sm.total} pages in the sitemap`;
+    if (!urls.length) {
+      status('No sitemap found. Using the links on the home page…');
+      const home = await api('audit', { url: input });
+      if (home.error) throw new Error(home.error);
+      urls = [home.finalUrl, ...home.page.internalLinks];
+      source = 'no sitemap, so pages linked from the home page';
+    }
+    urls = [...new Set(urls)].slice(0, SCAN_MAX);
+    if (id !== seq) return;
+    history.replaceState(null, '', `?site=${encodeURIComponent(input)}`);
+    const rows = urls.map((u) => ({ url: u }));
+    let done = 0;
+    const findings = { dupTitles: [], dupDesc: [], broken: [] };
+    const draw = () => {
+      if (id !== seq) return;
+      status(done < rows.length ? `Checked ${done} of ${rows.length} pages (${source})…` : `Checked ${rows.length} pages (${source}). Worst first.`);
+      const sorted = [...rows].sort((a, b) => (a.r?.score ?? 101) - (b.r?.score ?? 101));
+      const th = (t) => el('th', { scope: 'col', textContent: t });
+      const ok = rows.filter((x) => x.r && !x.r.error);
+      const common = new Map();
+      for (const { r } of ok) for (const c of failsOf(r)) common.set(c.label, (common.get(c.label) || 0) + 1);
+      $('#out').replaceChildren(
+        el('section', {}, el('div', { className: 'score' }, el('b', { textContent: ok.length ? Math.round(ok.reduce((n, x) => n + x.r.score, 0) / ok.length) : '…' }), el('span', { textContent: 'average score' })),
+          el('div', { className: 'actions' }, done === rows.length && copyButton('Copy AI fix prompt', () => sitePrompt(input, rows, findings), { primary: true }))),
+        el('section', {}, el('h2', { textContent: 'Pages' }), el('table', {},
+          el('thead', {}, el('tr', {}, th('Page'), th('Score'), th('Tech'), th('SEO'), th('AEO'), th('Top issue'))),
+          el('tbody', {}, ...sorted.map(({ url, r }) => el('tr', {},
+            el('td', {}, el('a', { href: `?u=${encodeURIComponent(url)}`, textContent: pathOf(url), onclick: (e) => { e.preventDefault(); setMode('page'); $('#u').value = show(url); runPage(url); } })),
+            ...(r?.error ? [el('td', { colSpan: 5, className: 'muted', textContent: r.error })]
+              : [r?.score, r?.groups.tech.score, r?.groups.seo.score, r?.groups.aeo.score].map((v) => el('td', { className: 'num', textContent: v ?? '…' }))
+                .concat(r ? [el('td', { className: 'muted', textContent: failsOf(r)[0]?.label || 'none' })] : [])),
+          ))))),
+        common.size ? el('section', {}, el('h2', { textContent: 'Most common problems' }), el('ul', {}, ...[...common].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([label, n]) =>
+          el('li', {}, el('span', { className: 'mark no', textContent: '✗' }), el('span', { textContent: label }), el('span', { className: 'detail', textContent: `${n} of ${ok.length} pages` }))))) : null,
+        done === rows.length ? el('section', {}, el('h2', { textContent: 'Site-wide checks' }), el('ul', {},
+          ...[['Duplicate titles', findings.dupTitles], ['Duplicate meta descriptions', findings.dupDesc]].map(([label, list]) => el('li', {},
+            el('span', { className: `mark ${list.length ? 'no' : 'ok'}`, textContent: list.length ? '✗' : '✓' }), el('span', { textContent: label }),
+            el('span', { className: 'detail', textContent: list.length ? list.map(([t, u]) => `"${t.slice(0, 50)}" × ${u.length}`).join('; ') : 'none' }))),
+          el('li', {}, el('span', { className: `mark ${findings.broken.length ? 'no' : findings.checked ? 'ok' : ''}`, textContent: findings.broken.length ? '✗' : findings.checked ? '✓' : '…' }), el('span', { textContent: 'Broken internal links' }),
+            el('span', { className: 'detail', textContent: findings.checked ? (findings.broken.length ? findings.broken.map((b) => `${pathOf(b.url)} (${b.status ?? 'no response'})`).join(', ') : `none in ${findings.checked} links checked`) : 'checking…' })))) : null,
+      );
+    };
+    draw();
+    const queue = [...rows];
+    await Promise.all(Array.from({ length: 3 }, async () => {
+      for (let row; (row = queue.shift());) {
+        row.r = await api('audit', { url: row.url, ...(fresh && { fresh: 1 }) }).catch((e) => ({ error: e.message }));
+        if (id !== seq) return;
+        done++; draw();
+      }
+    }));
+    if (id !== seq) return;
+    findings.dupTitles = dupes(rows, 'title');
+    findings.dupDesc = dupes(rows, 'description');
+    draw();
+    const scanned = new Set(rows.flatMap((x) => [x.url, x.r?.finalUrl]).filter(Boolean));
+    const links = [...new Set(rows.flatMap((x) => x.r?.page?.internalLinks || []))].filter((u) => !scanned.has(u)).slice(0, 100);
+    for (let i = 0; i < links.length; i += 20) {
+      const q = new URLSearchParams(); links.slice(i, i + 20).forEach((u) => q.append('u', u));
+      const res = await fetch(`/api/status?${q}`).then((x) => x.json()).catch(() => ({ results: [] }));
+      findings.broken.push(...(res.results || []).filter((x) => x.status == null || x.status >= 400));
+      if (id !== seq) return;
+    }
+    findings.checked = links.length + rows.filter((x) => x.r && !x.r.error).length;
+    draw();
+  } catch (e) {
+    if (id === seq) status(e.message, true);
+  } finally { if (id === seq) $('#go').disabled = false; }
+}
+
+// ---------- compare view ----------
+
+async function runCompare(a, b, fresh) {
+  const id = ++seq;
+  status(`Checking both pages…`); $('#out').replaceChildren(); $('#go').disabled = true;
+  try {
+    const [ra, rb] = await Promise.all([a, b].map((u) => api('audit', { url: u, ...(fresh && { fresh: 1 }) })));
+    if (id !== seq) return;
+    for (const r of [ra, rb]) if (r.error) throw new Error(`${r.url}: ${r.error}`);
+    status('');
+    history.replaceState(null, '', `?a=${encodeURIComponent(ra.url)}&b=${encodeURIComponent(rb.url)}`);
+    const cell = (c) => el('td', { className: `mark ${c?.na ? '' : c?.pass ? 'ok' : 'no'}`, textContent: !c || c.na ? '–' : c.pass ? '✓' : '✗', title: c?.detail || '' });
+    const host = (r) => new URL(r.finalUrl || r.url).hostname;
+    $('#out').replaceChildren(
+      el('section', {}, el('table', { className: 'vs' },
+        el('thead', {}, el('tr', {}, el('th'), el('th', { textContent: host(ra) }), el('th', { textContent: host(rb) }))),
+        el('tbody', {},
+          el('tr', {}, el('td', { textContent: 'Overall' }), el('td', { className: 'big', textContent: ra.score }), el('td', { className: 'big', textContent: rb.score })),
+          ...GROUPS.map(([g, label]) => el('tr', {}, el('td', { textContent: label }), el('td', { className: 'num', textContent: ra.groups[g].score }), el('td', { className: 'num', textContent: rb.groups[g].score }))))),
+        el('div', { className: 'actions' }, copyButton(`Copy AI fix prompt for ${host(ra)}`, () => pagePrompt(ra, { rival: rb }), { primary: true }))),
+      ...GROUPS.map(([g, label]) => el('section', {}, el('h2', { textContent: label }), el('table', { className: 'vs' }, el('tbody', {},
+        ...ra.groups[g].checks.filter((c) => c.weight > 0).map((c) => { const d = rb.groups[g].checks.find((x) => x.id === c.id); return el('tr', {}, el('td', { textContent: c.label }), cell(c), cell(d)); }))))),
+    );
+  } catch (e) {
+    if (id === seq) status(e.message, true);
+  } finally { if (id === seq) $('#go').disabled = false; }
+}
+
+// ---------- modes ----------
+
+const PLACEHOLDER = { page: 'example.com/page', site: 'example.com', compare: 'your page' };
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('#modes button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === m));
+  $('#u').placeholder = PLACEHOLDER[m];
+  $('#u2').hidden = m !== 'compare';
+  $('#f').classList.toggle('compare', m === 'compare');
+  $('#go').textContent = m === 'site' ? 'Scan' : m === 'compare' ? 'Compare' : 'Check';
+}
+$('#modes').addEventListener('click', (e) => { const m = e.target.closest('button')?.dataset.mode; if (m) { setMode(m); $('#out').replaceChildren(); status(''); } });
+$('#f').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const a = $('#u').value.trim();
+  if (mode === 'site') runSite(a, true);
+  else if (mode === 'compare') $('#u2').value.trim() ? runCompare(a, $('#u2').value.trim(), true) : status('Enter a second page to compare with.', true);
+  else runPage(a, true);
+});
+
+const q = new URLSearchParams(location.search);
+if (q.get('a') && q.get('b')) { setMode('compare'); $('#u').value = show(q.get('a')); $('#u2').value = show(q.get('b')); runCompare(q.get('a'), q.get('b')); }
+else if (q.get('site')) { setMode('site'); $('#u').value = show(q.get('site')); runSite(q.get('site')); }
+else { setMode('page'); if (q.get('u')) { $('#u').value = show(q.get('u')); runPage(q.get('u')); } }
+// The FAQ is for first-time visitors and crawlers; hide it once results are on screen.
+new MutationObserver(() => document.body.classList.toggle('has-results', $('#out').childElementCount > 0)).observe($('#out'), { childList: true });
+</script>
+</body>
+</html>
